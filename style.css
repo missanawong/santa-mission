@@ -2,3 +2,118 @@
 .celebration-characters{display:flex;align-items:center;justify-content:center;gap:15px;height:135px}.celebration-characters img{height:100%;max-width:35%;object-fit:contain;animation:bob 1.4s ease-in-out infinite}.celebration-characters img:last-child{height:80%;animation-delay:.2s}.celebration-characters span{font-size:45px;filter:drop-shadow(0 0 12px #ffd16b)}
 
 @keyframes openPresent{0%{transform:scale(1) rotate(0)}35%{transform:scale(1.18) rotate(-9deg)}70%{transform:scale(1.3) rotate(9deg);filter:drop-shadow(0 0 22px #ffca55)}100%{transform:scale(.2);opacity:0}}.reward.opening{animation:openPresent .65s ease-in forwards}.workshop .tree{animation:treeLight 3s ease-in-out infinite}@keyframes treeLight{50%{filter:drop-shadow(0 0 15px #ffdd74)}}.gold-stars{color:#b78018;font-size:22px;letter-spacing:4px}
+
+/* V1.4 — student-only, fit the actual visible viewport (including Safari toolbars).
+   The main panel is the only fallback scroll area; audio controls never leave view.
+   No change to the game engine, backend, teacher dashboard or audio files. */
+body.student-fit {
+  height:100vh; height:100dvh; min-height:0; overflow:hidden;
+  display:grid; grid-template-rows:auto minmax(0,1fr) auto;
+  background-attachment:scroll;
+}
+.student-fit .top {min-height:0;padding:7px max(12px,env(safe-area-inset-right)) 7px max(12px,env(safe-area-inset-left));padding-top:max(7px,env(safe-area-inset-top));gap:8px;}
+.student-fit .brand {min-width:0;gap:8px;}
+.student-fit .brand strong {font-size:clamp(16px,2.15vw,24px);line-height:1.15;display:block;}
+.student-fit .brand small {font-size:9px;letter-spacing:.10em;}
+.student-fit .seal {width:35px;height:35px;font-size:22px;}
+.student-fit .status {max-width:205px;flex-shrink:0;}
+.student-fit main {width:min(1330px,100%);height:100%;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;justify-content:flex-start;margin:0 auto;padding:clamp(8px,1.35vw,17px);gap:8px;}
+.student-fit footer {flex-direction:row;justify-content:center;align-items:center;padding:5px max(8px,env(safe-area-inset-right)) max(7px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));gap:12px;}
+.student-fit .controls {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:min(100%,660px);gap:6px;}
+.student-fit .controls button {min-height:44px;padding:5px 7px;font-size:14px;white-space:nowrap;}
+.student-fit .footer-note {display:none;}
+.student-fit .welcome {min-height:0;flex:1 0 auto;grid-template-columns:1fr 1fr;}
+.student-fit .hero {min-height:0;border-radius:22px 0 0 22px;}
+.student-fit .login {padding:clamp(14px,2.1vw,28px);gap:9px;min-width:0;}
+.student-fit .login .eyebrow {margin:0;font-size:11px;}
+.student-fit .login h1 {font-size:clamp(32px,4.1vw,56px);}
+.student-fit .login p {font-size:15px;line-height:1.35;}
+.student-fit .login .note {font-size:12px!important;}
+.student-fit .login form {gap:8px;}
+.student-fit .login label {margin-bottom:3px;}
+.student-fit .login .teacherlink {padding:3px;}
+.student-fit .login .error:empty {display:none;}
+.student-fit .stats {flex:none;grid-template-columns:1.25fr repeat(4,1fr);gap:4px;padding:5px 7px;border-radius:13px;}
+.student-fit .stat {grid-column:auto;padding:3px 8px;min-width:0;}
+.student-fit .stat small {font-size:11px;line-height:1.2;}
+.student-fit .stat strong {font-size:clamp(17px,2.1vw,23px);line-height:1.25;}
+.student-fit .mission {flex:1 0 auto;min-width:0;min-height:0;grid-template-columns:45fr 55fr;gap:10px;}
+.student-fit .workshop {min-height:0;border-radius:18px;}
+.student-fit .question {min-height:0;min-width:0;gap:clamp(7px,1.15dvh,12px);padding:clamp(13px,1.8vw,25px);border-radius:18px;}
+.student-fit .q-head {gap:6px;}
+.student-fit .q-head .eyebrow {font-size:10px;letter-spacing:.07em;text-align:right;}
+.student-fit .pill {padding:5px 9px;font-size:12px;line-height:1.25;}
+.student-fit .progress {flex:none;height:5px;}
+.student-fit .question h2 {font-size:clamp(23px,2.8vw,35px);line-height:1.22;}
+.student-fit .context {font-size:13px;line-height:1.3;}
+.student-fit .options {gap:8px;grid-template-columns:repeat(2,minmax(0,1fr));}
+.student-fit .option {min-width:0;min-height:clamp(48px,7.5dvh,65px);font-size:clamp(18px,2.2vw,26px);padding:6px 9px;gap:7px;line-height:1.2;}
+.student-fit .option .letter {width:25px;height:25px;}
+.student-fit .feedback {min-height:52px;padding:7px 10px;font-size:14px;line-height:1.3;}
+.student-fit .feedback b {font-size:17px;}
+.student-fit .next {min-height:48px;padding:8px 20px;}
+.student-fit .gift-tray {padding:6px 8px 8px;}
+.student-fit .gift-tray small {margin-bottom:3px;}
+.student-fit .gift {max-width:62px;max-height:62px;}
+.student-fit .center {flex:none;gap:clamp(7px,1.25dvh,14px);padding:clamp(12px,1.8vw,24px);margin:auto;}
+.student-fit .center .eyebrow {margin-bottom:0;}
+.student-fit .center h2 {font-size:clamp(25px,3.1vw,38px);}
+.student-fit .center p {font-size:16px;line-height:1.35;overflow-wrap:anywhere;}
+.student-fit .badge-art {font-size:clamp(38px,7dvh,65px);}
+.student-fit .celebration-characters {height:clamp(80px,16dvh,135px);}
+.student-fit .reward {width:clamp(90px,16dvh,150px);min-height:0;padding:0;}
+.student-fit .result-grid {grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;}
+.student-fit .result-cell {padding:7px 10px;}
+.student-fit .result-cell small {font-size:11px;line-height:1.2;}
+.student-fit .result-cell strong {font-size:clamp(17px,2vw,24px);line-height:1.2;}
+.student-fit dialog {max-height:calc(100dvh - 28px);}
+
+/* Portrait iPads: keep the workshop above the questions, not off the screen. */
+@media (orientation:portrait) {
+  .student-fit .welcome,.student-fit .mission {grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(145px,1fr) auto;}
+  .student-fit .hero {border-radius:22px 22px 0 0;}
+  .student-fit .hero .santa {left:20%;width:40%;height:83%;}
+  .student-fit .hero .elf {right:20%;width:22%;height:50%;}
+  .student-fit .login {gap:8px;padding:15px 22px;}
+  .student-fit .login h1 {font-size:clamp(32px,5vw,48px);}
+  .student-fit .workshop .santa {left:13%;width:35%;height:64%;top:10%;}
+  .student-fit .workshop .elf {left:47%;width:19%;height:44%;bottom:25%;}
+  .student-fit .workshop .bag {right:15%;width:24%;height:45%;bottom:24%;}
+  .student-fit .workshop .tree {font-size:52px;}
+  .student-fit .gift-tray {padding:5px 10px;}
+  .student-fit .gifts {max-width:500px;margin:auto;}
+  .student-fit .gift {max-height:48px;max-width:54px;width:100%;}
+  .student-fit .question {gap:8px;padding:14px 18px;}
+  .student-fit .question h2 {font-size:clamp(23px,3.7vw,31px);}
+  .student-fit .option {font-size:clamp(18px,3.1vw,24px);min-height:52px;}
+  .student-fit .feedback {min-height:46px;}
+}
+/* Safari's address and tab bars can leave considerably less than 768px. */
+@media (orientation:landscape) and (max-height:720px) {
+  .student-fit main {padding:8px 12px;gap:7px;}
+  .student-fit .question {gap:7px;padding:12px 15px;}
+  .student-fit .question h2 {font-size:clamp(22px,2.45vw,29px);}
+  .student-fit .option {min-height:48px;font-size:clamp(18px,2vw,24px);}
+  .student-fit .feedback {min-height:44px;padding:6px 9px;}
+  .student-fit .login {gap:7px;padding:14px 20px;}
+  .student-fit .login h1 {font-size:clamp(32px,3.7vw,47px);}
+  .student-fit .login form {gap:7px;}
+  .student-fit .center {gap:8px;padding:14px 20px;}
+  .student-fit .result-grid {grid-template-columns:repeat(4,minmax(0,1fr));}
+}
+@media (max-width:600px) {
+  .student-fit .top {padding:5px 8px;}
+  .student-fit .brand small {display:none;}
+  .student-fit .brand strong {font-size:15px;}
+  .student-fit .seal {width:28px;height:28px;}
+  .student-fit .status {max-width:100px;font-size:10px;}
+  .student-fit .controls button {font-size:11px;white-space:normal;}
+  .student-fit .stat {padding:2px 3px;}
+  .student-fit .stat small {font-size:9px;}
+  .student-fit .stat strong {font-size:15px;}
+  .student-fit .question {padding:12px;}
+  .student-fit .question h2 {font-size:22px;}
+  .student-fit .option {font-size:17px;}
+  .student-fit .result-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .student-fit .login {padding:12px;}
+}
