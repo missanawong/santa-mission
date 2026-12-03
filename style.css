@@ -117,3 +117,124 @@ body.student-fit {
   .student-fit .result-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
   .student-fit .login {padding:12px;}
 }
+
+/* V1.5 — phones: compact workshop, full-width questions and persistent controls.
+   Keep text readable; main remains scrollable for keyboards, short landscape
+   viewports, long feedback and detailed reports. */
+.student-fit { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+.student-fit main {padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right));}
+.student-fit dialog {max-width:calc(100% - 20px);overflow:auto;}
+@media (max-width:600px) and (orientation:portrait) {
+  .student-fit .top {gap:5px;padding-top:max(5px,env(safe-area-inset-top));}
+  .student-fit .brand strong {font-size:15px;}
+  .student-fit .seal {width:25px;height:25px;font-size:17px;}
+  .student-fit .status {max-width:86px;font-size:10px;overflow-wrap:anywhere;}
+  .student-fit main {padding-top:5px;padding-bottom:6px;gap:5px;}
+  .student-fit footer {padding-top:3px;gap:0;padding-bottom:max(4px,env(safe-area-inset-bottom));}
+  .student-fit .controls {gap:4px;}
+  .student-fit .controls button {min-height:44px;line-height:1.15;padding:4px 2px;font-size:11px;}
+  .student-fit .welcome {grid-template-rows:minmax(85px,1fr) auto;border-radius:16px;}
+  .student-fit .hero {border-radius:15px 15px 0 0;}
+  .student-fit .hero-label {left:7px;top:7px;font-size:9px;padding:4px 7px;}
+  .student-fit .login {padding:10px 12px;gap:6px;}
+  .student-fit .login h1 {font-size:clamp(25px,7vw,32px);line-height:1.04;}
+  .student-fit .login h1 br {display:none;}
+  .student-fit .login p {font-size:13px;line-height:1.3;}
+  .student-fit .login .note {font-size:11px!important;}
+  .student-fit .login .eyebrow {font-size:9px;}
+  .student-fit .login form {gap:6px;}
+  .student-fit .login label {margin-bottom:2px;font-size:12px;}
+  .student-fit .login input,.student-fit .login select {min-height:44px;font-size:16px;padding:6px 8px;}
+  .student-fit .fields {gap:7px;}
+  .student-fit .actions {gap:6px;}
+  .student-fit .actions button {min-width:0;padding:7px 8px;font-size:13px;line-height:1.2;}
+  .student-fit .login .teacherlink {font-size:12px;}
+  .student-fit .stats {grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:4px 5px;}
+  .student-fit .stat {padding:2px 3px;}
+  .student-fit .stat:first-child {grid-column:1/-1;display:flex;align-items:center;gap:6px;border:0;border-bottom:1px solid #ffffff24;}
+  .student-fit .stat:first-child strong {font-size:13px;min-width:0;}
+  .student-fit .stat small {font-size:9px;line-height:1.12;}
+  .student-fit .stat strong {font-size:15px;}
+  .student-fit .mission {grid-template-rows:minmax(100px,1fr) auto;gap:5px;}
+  .student-fit .workshop {min-height:100px;border-radius:14px;}
+  .student-fit .scene-tag {font-size:9px;padding:4px 7px;top:4px;left:5px;}
+  .student-fit .workshop .tree {font-size:30px;}
+  .student-fit .gift-tray {padding:2px 6px 3px;}
+  .student-fit .gift-tray small {font-size:9px;margin:0;}
+  .student-fit .gifts {max-width:280px;gap:3px;}
+  .student-fit .gift {max-height:27px;max-width:30px;}
+  .student-fit .gift.done:after {font-size:16px;}
+  .student-fit .question {gap:5px;padding:9px 10px;border-radius:14px;}
+  .student-fit .q-head .eyebrow {font-size:9px;letter-spacing:0;}
+  .student-fit .pill {font-size:10px;padding:4px 7px;}
+  .student-fit .question h2 {font-size:clamp(19px,5vw,22px);line-height:1.19;}
+  .student-fit .context {font-size:11px;line-height:1.2;}
+  .student-fit .options {gap:6px;}
+  .student-fit .option {font-size:clamp(16px,4.3vw,19px);min-height:48px;padding:5px 6px;gap:5px;}
+  .student-fit .option .letter {width:20px;height:20px;font-size:10px;}
+  .student-fit .feedback {min-height:0;padding:5px 7px;font-size:12px;line-height:1.25;}
+  .student-fit .feedback:empty {display:none;}
+  .student-fit .feedback b {font-size:14px;}
+  .student-fit .next {min-height:48px;padding:6px 12px;min-width:105px;margin-top:0;}
+  .student-fit .center {gap:7px;padding:10px 12px;border-radius:16px;}
+  .student-fit .center h2 {font-size:24px;}
+  .student-fit .center p {font-size:14px;}
+  .student-fit .center .eyebrow {font-size:10px;}
+  .student-fit .result-grid {gap:4px;grid-template-columns:repeat(2,minmax(0,1fr));}
+  .student-fit .result-cell {padding:5px 7px;}
+  .student-fit .result-cell strong {font-size:16px;}
+  .student-fit .result-cell small {font-size:10px;}
+  .student-fit .center .actions {flex-wrap:wrap;}
+  .student-fit .center .actions>* {flex:1 1 29%;}
+}
+@media (orientation:landscape) and (max-height:500px) {
+  .student-fit .top {padding-top:max(3px,env(safe-area-inset-top));padding-bottom:3px;}
+  .student-fit .brand small {display:none;}
+  .student-fit .brand strong {font-size:16px;}
+  .student-fit .seal {width:25px;height:25px;font-size:17px;}
+  .student-fit .status {font-size:10px;max-width:120px;}
+  .student-fit main {padding-top:4px;padding-bottom:5px;gap:4px;}
+  .student-fit footer {padding-top:3px;padding-bottom:max(3px,env(safe-area-inset-bottom));}
+  .student-fit .controls button {font-size:12px;min-height:44px;}
+  .student-fit .stats {padding:2px 5px;}
+  .student-fit .stat {padding:1px 4px;}
+  .student-fit .stat small {font-size:9px;}
+  .student-fit .stat strong {font-size:15px;}
+  .student-fit .mission {grid-template-columns:minmax(135px,34fr) minmax(0,66fr);gap:6px;}
+  .student-fit .workshop {min-height:145px;}
+  .student-fit .question {padding:7px 9px;gap:4px;}
+  .student-fit .question h2 {font-size:19px;line-height:1.17;}
+  .student-fit .context {font-size:11px;line-height:1.2;}
+  .student-fit .pill {font-size:10px;padding:3px 6px;}
+  .student-fit .options {gap:5px;}
+  .student-fit .option {min-height:48px;font-size:17px;padding:4px 7px;}
+  .student-fit .feedback {min-height:0;font-size:12px;padding:4px 6px;}
+  .student-fit .feedback:empty {display:none;}
+  .student-fit .feedback b {font-size:14px;}
+  .student-fit .next {margin-top:0;}
+  .student-fit .scene-tag {font-size:9px;padding:4px 6px;}
+  .student-fit .gift-tray {padding:3px 4px;}
+  .student-fit .gift-tray small {font-size:9px;}
+  .student-fit .gift {max-height:30px;}
+  .student-fit .login {padding:9px 12px;gap:5px;}
+  .student-fit .login h1 {font-size:27px;}
+  .student-fit .login p {font-size:13px;}
+  .student-fit .login form {gap:5px;}
+  .student-fit .login .eyebrow {font-size:9px;}
+  .student-fit .login input,.student-fit .login select {min-height:44px;padding:5px 8px;font-size:16px;}
+  .student-fit .center {gap:6px;padding:9px 12px;}
+  .student-fit .center h2 {font-size:25px;}
+  .student-fit .center p {font-size:14px;}
+  .student-fit .result-grid {grid-template-columns:repeat(4,minmax(0,1fr));}
+}
+/* Smaller phones: reserve more space for long questions and feedback. */
+@media (max-width:600px) and (orientation:portrait) and (max-height:650px) {
+  .student-fit .mission {grid-template-rows:minmax(82px,1fr) auto;}
+  .student-fit .workshop {min-height:82px;}
+  .student-fit .gift {max-height:23px;max-width:25px;}
+  .student-fit .gift-tray small {display:none;}
+  .student-fit .question {padding:7px 9px;gap:4px;}
+  .student-fit .welcome {grid-template-rows:minmax(65px,1fr) auto;}
+  .student-fit .center .badge-art {font-size:32px;}
+  .student-fit .result-cell {padding:4px 6px;}
+}
