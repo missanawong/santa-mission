@@ -2,7 +2,7 @@
 const BASIC = BANK.filter(q=>q.type==='basic');
 const CHALLENGE = BANK.filter(q=>q.type==='challenge');
 const QMAP = Object.fromEntries(BANK.map(q=>[q.id,q]));
-const DEFAULT_SETTINGS = {activity:'Christmas-2026',classes:['P4A','P4B','P4C'],challenge:true,leaderboard:true,showRank:true,music:true,animation:true,shuffleQuestions:true,shuffleOptions:true,open:true,paused:false,rankEpoch:1};
+const DEFAULT_SETTINGS = {activity:'Christmas-2026',classes:['P4A','P4B'],challenge:true,leaderboard:true,showRank:true,music:true,animation:true,shuffleQuestions:true,shuffleOptions:true,open:true,paused:false,rankEpoch:1};
 function requireRule(ok,msg){if(!ok)throw new Error(msg);}
 function newState(challengeAllowed){return {phase:'basic',seq:0,first:{},rescue:{},challenge:{},logs:[],times:{basic:0,rescue:0,challenge:0},challengeAllowed:!!challengeAllowed,challengeAttempted:false,basicDone:false,challengeDone:false,finished:false};}
 function missing(s){return BASIC.filter(q=>!s.first[q.id]?.correct&&!s.rescue[q.id]?.correct).map(q=>q.id);}
