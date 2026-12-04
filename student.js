@@ -20,7 +20,7 @@ $('music').onclick=()=>{initAudio();musicOn=settings.music&&!musicOn;audioContro
 function modal(html){$('dialogBody').innerHTML=html;$('dialog').showModal();}
 function fitHomeTitle(){const h=document.getElementById('missionTitle');if(!h)return;const t=h.firstElementChild;t.style.fontSize='';const available=h.clientWidth;const width=t.getBoundingClientRect().width;if(available>0&&width>available)t.style.fontSize=(parseFloat(getComputedStyle(h).fontSize)*available/width*.98)+'px';}
 window.addEventListener('resize',fitHomeTitle);
-function renderHome(){view='home';session=null;setPaused(false);qStart=0;const classes=DEFAULT_SETTINGS.classes;app.innerHTML=`<section class="paper welcome"><div class="hero"><span class="hero-label">✦ SANTA'S WORKSHOP</span><img class="santa" src="assets/santa-sprite.png" alt="Santa"><img class="elf" src="assets/elf.png" alt="Christmas elf"></div><div class="login"><div class="eyebrow">A CHRISTMAS ENGLISH QUEST</div><h1 id="missionTitle" style="white-space:pre"><span style="display:inline-block">Eight gifts.  One big mission!</span></h1><p>Thanks for helping Santa. Answer the questions and the elves will put all the eight presents into Santa's gift bag by themselves. Are you ready?</p><form id="login"><p class="note" style="font-size:.85rem">Use your English first name or nickname. It will appear with your class and number on the leaderboard.</p><div><label for="studentName">Name</label><input id="studentName" required maxlength="60" autocomplete="off" placeholder="Enter your English name"></div><div class="fields"><div><label for="className">Class</label><select id="className" required><option value="">Choose class</option>${classes.map(c=>`<option>${esc(c)}</option>`).join('')}</select></div><div><label for="number">No.</label><input id="number" type="text" inputmode="numeric" pattern="[0-9]{1,3}" required placeholder="e.g. 12"></div></div><div class="actions"><button class="red" type="submit" ${!settings.open||settings.paused?'disabled':''}>Start Mission ✦</button><button type="button" id="leader" class="secondary" ${!settings.leaderboard?'disabled':''}>Leaderboard</button></div>${!settings.open||settings.paused?'<p class="error">The mission is closed for now.</p>':''}<p id="loginError" class="error" role="alert"></p></form><a class="teacherlink" href="teacher.html">Teacher Dashboard ↗</a></div></section>`;$('login').onsubmit=start;$('leader').onclick=()=>leaderboard();fitHomeTitle();status();}
+function renderHome(){view='home';session=null;setPaused(false);qStart=0;const classes=DEFAULT_SETTINGS.classes;app.innerHTML=`<section class="paper welcome"><div class="hero"><span class="hero-label">✦ SANTA'S WORKSHOP</span><img class="santa" src="assets/santa-sprite.png" alt="Santa"><img class="elf" src="assets/elf.png" alt="Christmas elf"></div><div class="login"><div class="eyebrow">A CHRISTMAS ENGLISH QUEST</div><h1 id="missionTitle" style="white-space:pre"><span style="display:inline-block">Eight gifts.  One big mission!</span></h1><p>Thanks for helping Santa. Answer the questions and the elf will put all the eight presents into Santa's gift bag by himself. Are you ready?</p><form id="login"><p class="note" style="font-size:.85rem">Use your English first name or nickname. It will appear with your class and number on the leaderboard.</p><div><label for="studentName">Name</label><input id="studentName" required maxlength="60" autocomplete="off" placeholder="Enter your English name"></div><div class="fields"><div><label for="className">Class</label><select id="className" required><option value="">Choose class</option>${classes.map(c=>`<option>${esc(c)}</option>`).join('')}</select></div><div><label for="number">No.</label><input id="number" type="text" inputmode="numeric" pattern="[0-9]{1,3}" required placeholder="e.g. 12"></div></div><div class="actions"><button class="red" type="submit" ${!settings.open||settings.paused?'disabled':''}>Start Mission ✦</button><button type="button" id="leader" class="secondary" ${!settings.leaderboard?'disabled':''}>Leaderboard</button></div>${!settings.open||settings.paused?'<p class="error">The mission is closed for now.</p>':''}<p id="loginError" class="error" role="alert"></p></form><a class="teacherlink" href="teacher.html">Teacher Dashboard ↗</a></div></section>`;$('login').onsubmit=start;$('leader').onclick=()=>leaderboard();fitHomeTitle();status();}
 function start(e){e.preventDefault();const name=$('studentName').value.trim(),className=$('className').value,number=String(Number($('number').value));if(!name||!settings.classes.includes(className)||Number(number)<1||Number(number)>999){$('loginError').textContent='Please enter your name, class and student number.';return;}if(!settings.open||settings.paused){$('loginError').textContent='The mission is closed.';return;}initAudio();musicOn=!!settings.music;audioControls();const old=saved.active;if(old&&old.name===name&&old.className===className&&old.number===number&&old.activity===settings.activity&&!old.state.finished){session=old;if(confirm('Continue your unfinished mission?')){resume();return;}}if(old&&!old.state.finished&&!confirm('Start a new mission? The previous unfinished mission will no longer be available on this device.'))return;
  const id=uuid();session={id,secret:uuid()+uuid(),name,className,number,activity:settings.activity,rules:{...settings},state:newState(settings.challenge),order:shuffle(BASIC.map(q=>q.id),settings.shuffleQuestions),current:null,feedback:null,alias:`Elf-${name}-${className}-${number}`,started:Date.now()};saved.active=session;enqueue({action:'start',data:{eventId:id+':0',id,secret:session.secret,name,className,number,activity:settings.activity,started:session.started}});renderNext();}
 function event(kind,extra={}){const e={kind,seq:session.state.seq+1,...extra};applyEvent(session.state,e);enqueue({action:'event',data:{id:session.id,secret:session.secret,eventId:session.id+':'+e.seq,event:e}});}
@@ -33,7 +33,84 @@ function renderQuestion(resuming){view='question';const c=session.current,q=QMAP
 function answer(selected){if(submitting||paused||!session?.current||session.feedback)return;submitting=true;const c=session.current,q=QMAP[c.id],ms=Math.round(elapsed+(qStart?performance.now()-qStart:0));qStart=0;c.spent=0;const correct=selected===q.answer;session.feedback={selected,correct};event('answer',{qid:c.id,phase:c.phase,selected,ms});showFeedback(session.feedback,false);}
 function showFeedback(f,restored){const c=session.current,q=QMAP[c.id];app.querySelectorAll('.option').forEach(b=>{b.disabled=true;if(b.dataset.answer===q.answer)b.classList.add('correct');else if(b.dataset.answer===f.selected)b.classList.add('wrong');});const el=$('feedback');el.className='feedback '+(f.correct?'good':'bad');el.innerHTML=`<b class="feedback-title">${f.correct?'Great job!':'Not quite! Keep trying!'}</b><span class="feedback-label">Explanation:</span><span class="feedback-text">${esc(q.explanation)}</span>`;const next=$('next');next.disabled=false;if(!restored&&f.correct){chime();if(c.phase!=='challenge'){next.disabled=true;animateGift(BASIC.findIndex(x=>x.id===q.id)).finally(()=>{if($('next')===next)next.disabled=false;});}else{next.disabled=false;}}else if(!restored&&soundOn)tone(440,0,.15,.025);updateStats();}
 function updateStats(){const a=summarize(session.state);if($('giftsCount'))$('giftsCount').textContent=`${a.gifts} / ${BASIC.length}`;const stats=app.querySelectorAll('.stat strong');if(stats.length===5){const p=session.current.phase;stats[2].textContent=(p==='challenge'?Object.keys(session.state.challenge).length:Object.keys(session.state.first).length)+' / '+(p==='challenge'?CHALLENGE.length:BASIC.length);stats[3].textContent=p==='challenge'?a.challenge:a.first;}}
-async function animateGift(i){const box=app.querySelector('.workshop'),elf=$('elf'),target=$('gift'+i),bag=$('bag');if(!box||!target||!bag)return;const finish=()=>{target.classList.add('done');bag.classList.add('glow');setTimeout(()=>bag.classList.remove('glow'),450);};if(reduced||!settings.animation||!Element.prototype.animate){finish();return;}const b=box.getBoundingClientRect(),er=elf.getBoundingClientRect(),tr=target.getBoundingClientRect(),br=bag.getBoundingClientRect();const el=document.createElement('div');el.className='carry';el.style.left=(er.left-b.left)+'px';el.style.top=(er.top-b.top)+'px';el.innerHTML=`<img src="assets/elf.png" alt=""><img class="held" src="${gift(i)}" alt="" style="visibility:hidden">`;box.append(el);elf.style.visibility='hidden';const dx=tr.left-er.left,dy=tr.top-er.top-er.height*.65;const bx=br.left-er.left+br.width*.2,by=br.top-er.top-er.height*.2;try{await el.animate([{transform:'translate(0,0)'},{transform:`translate(${dx}px,${dy}px)`}],{duration:470,fill:'forwards',easing:'ease-in-out'}).finished;target.classList.add('done');el.lastElementChild.style.visibility='visible';await el.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:`translate(${bx}px,${by}px)`}],{duration:610,fill:'forwards',easing:'ease-in-out'}).finished;el.lastElementChild.style.visibility='hidden';const spark=document.createElement('span');spark.className='spark';spark.textContent='✦ ✧';spark.style.left=(br.left-b.left+br.width*.25)+'px';spark.style.top=(br.top-b.top)+'px';box.append(spark);setTimeout(()=>spark.remove(),700);await new Promise(r=>setTimeout(r,250));}catch{}finally{el.remove();elf.style.visibility='';finish();}}
+// V2.1: articulate the supplied original Elf sprite. No replacement artwork or extra image download.
+async function animateGift(i){
+  const box=app.querySelector('.workshop'), elf=$('elf'), target=$('gift'+i), bag=$('bag');
+  if(!box||!elf||!target||!bag)return;
+  const finish=()=>{target.classList.add('done');bag.classList.add('glow');setTimeout(()=>bag.classList.remove('glow'),450);};
+  if(reduced||!settings.animation){finish();return;}
+  const bounds=box.getBoundingClientRect(), er=elf.getBoundingClientRect(), tr=target.getBoundingClientRect(), br=bag.getBoundingClientRect(), tray=box.querySelector('.gift-tray').getBoundingClientRect();
+  const originX=bounds.left+box.clientLeft, originY=bounds.top+box.clientTop;
+  const W=box.clientWidth,H=box.clientHeight;
+  const clamp=(x,a,b)=>Math.max(a,Math.min(Math.max(a,b),x));
+  const scale=Math.min(er.width/448,er.height/813), w=448*scale,h=813*scale;
+  if(!Number.isFinite(scale)||scale<=0||W<20||H<20){finish();return;}
+  const start={x:er.left+er.width/2-originX,y:er.top+er.height/2+h/2-originY};
+  const minX=w/2+3,maxX=W-w/2-3, floor=clamp(tray.top-originY-4,h,H);
+  const pickup={x:clamp(tr.left+tr.width/2-originX,minX,maxX),y:floor};
+  const bagScale=Math.min(br.width/200,br.height/220), bagH=220*bagScale;
+  const mouth={x:br.left+br.width/2-originX,y:br.top+(br.height-bagH)/2+30*bagScale-originY};
+  const dropDir=mouth.x>=pickup.x?1:-1;
+  const drop={x:clamp(mouth.x-dropDir*w*.48,minX,maxX),y:clamp(br.top+(br.height+bagH)/2-originY-4,h,floor)};
+  const gid='walk-'+uuid();
+  const rig=document.createElement('div');rig.className='elf-walker';rig.setAttribute('aria-hidden','true');
+  rig.style.width=w+'px';rig.style.height=h+'px';
+  // Each leg is a separate cut-out of the original PNG, with a pivot at the hip.
+  // The original skirt overlaps the tops of the legs, hiding the joint seams.
+  rig.innerHTML=`<svg viewBox="0 0 448 813" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" overflow="visible" aria-hidden="true"><defs>
+    <image id="${gid}-src" width="448" height="813" href="${elf.currentSrc||elf.src}" xlink:href="${elf.currentSrc||elf.src}"/>
+    <clipPath id="${gid}-l"><path d="M0 618H188V813H0Z"/></clipPath>
+    <clipPath id="${gid}-r"><path d="M197 618H448V813H197Z"/></clipPath>
+    <clipPath id="${gid}-body"><path d="M0 0H448V625H290L278 630 257 635 218 638 173 638 137 633 105 625H0Z"/></clipPath>
+    </defs><g class="elf-leg-left"><use href="#${gid}-src" xlink:href="#${gid}-src" clip-path="url(#${gid}-l)"/></g><g class="elf-leg-right"><use href="#${gid}-src" xlink:href="#${gid}-src" clip-path="url(#${gid}-r)"/></g><g class="elf-torso"><use href="#${gid}-src" xlink:href="#${gid}-src" clip-path="url(#${gid}-body)"/></g></svg>`;
+  const left=rig.querySelector('.elf-leg-left'),right=rig.querySelector('.elf-leg-right'),torso=rig.querySelector('.elf-torso');
+  const cargo=document.createElement('img');cargo.className='elf-cargo';cargo.alt='';cargo.src=gift(i);cargo.setAttribute('aria-hidden','true');cargo.style.visibility='hidden';
+  const size=Math.min(h*.43, W*.24); cargo.style.width=size+'px';cargo.style.height=size+'px';
+  const shade=document.createElement('span');shade.className='elf-walk-shadow';shade.setAttribute('aria-hidden','true');shade.style.width=w*.78+'px';shade.style.height=Math.max(3,h*.045)+'px';
+  box.append(shade,rig,cargo);elf.style.visibility='hidden';
+  let pos={...start},facing=1,carrying=false,cargoPoint=null;
+  const held=()=>({x:pos.x+facing*w*.30,y:pos.y-h*.39});
+  function putCargo(p,zoom=1){cargo.style.left=p.x+'px';cargo.style.top=p.y+'px';cargo.style.transform=`translate(-50%,-50%) scale(${zoom})`;}
+  function pose(x,y,phase=0,strength=0,bend=0){
+    pos={x,y};rig.style.left=(x-w/2)+'px';rig.style.top=(y-h)+'px';shade.style.left=x+'px';shade.style.top=y+'px';
+    const swing=Math.sin(phase)*strength, riseL=Math.max(0,swing)*33,riseR=Math.max(0,-swing)*33;
+    const bob=Math.abs(Math.sin(phase))*10*strength;
+    left.setAttribute('transform',`translate(${swing*facing*8} ${-riseL}) rotate(${-facing*swing*14} 146 623)`);
+    right.setAttribute('transform',`translate(${-swing*facing*8} ${-riseR}) rotate(${facing*swing*14} 244 623)`);
+    torso.setAttribute('transform',`translate(0 ${-bob+bend*45}) rotate(${facing*(strength*2.5+bend*9)} 195 620) scale(1 ${1-bend*.035})`);
+    if(carrying&&!cargoPoint){const p=held();p.y-=bob*scale;putCargo(p);}
+  }
+  const mix=(a,b,t)=>a+(b-a)*t;
+  const smooth=t=>t*t*(3-2*t);
+  const cancelled=()=>reduced||!settings.animation||!box.isConnected||Math.abs(box.clientWidth-W)>2||Math.abs(box.clientHeight-H)>2;
+  function tween(ms,draw){return new Promise((resolve,reject)=>{let first=null;function tick(now){if(cancelled()){reject(new Error('Animation skipped'));return;}if(first===null)first=now;const t=Math.min(1,(now-first)/ms);draw(t);if(t<1)requestAnimationFrame(tick);else resolve();}requestAnimationFrame(tick);});}
+  async function walk(to,maxMs){
+    const from={...pos},dx=to.x-from.x,dy=to.y-from.y,distance=Math.hypot(dx,dy);
+    if(distance<3){pose(to.x,to.y);return;}
+    if(Math.abs(dx)>2)facing=dx>0?1:-1;
+    const cycles=clamp(Math.round(distance/Math.max(w*.46,12)),1,4);
+    const ms=clamp(distance/Math.max(w*.003,0.12),maxMs*.65,maxMs);
+    await tween(ms,t=>{const travel=t;const envelope=Math.min(1,t*8,(1-t)*8);pose(mix(from.x,to.x,travel),mix(from.y,to.y,travel),t*cycles*Math.PI*2,envelope);});
+    pose(to.x,to.y);
+  }
+  const sparkle=()=>{const s=document.createElement('span');s.className='spark';s.textContent='✦ ✧';s.style.left=mouth.x+'px';s.style.top=mouth.y+'px';box.append(s);setTimeout(()=>s.remove(),700);bag.classList.add('glow');};
+  try{
+    pose(start.x,start.y);
+    await walk(pickup,610);
+    // Bend towards the present, then lift that same present out of the tray.
+    const giftOrigin={x:tr.left+tr.width/2-originX,y:tr.top+tr.height/2-originY};
+    await tween(100,t=>pose(pickup.x,pickup.y,0,0,t));
+    cargoPoint=giftOrigin;putCargo(giftOrigin,.7);cargo.style.visibility='visible';target.classList.add('done');
+    await tween(150,t=>{const s=smooth(t);pose(pickup.x,pickup.y,0,0,1-s);const hand=held();putCargo({x:mix(giftOrigin.x,hand.x,s),y:mix(giftOrigin.y,hand.y,s)},mix(.7,1,s));});
+    cargoPoint=null;carrying=true;
+    await walk(drop,610);
+    // Carry the gift to the mouth of the bag, then visibly drop it inside.
+    const hand=held();cargoPoint=hand;
+    await tween(220,t=>{const s=smooth(t);const arc=Math.sin(t*Math.PI)*h*.13;putCargo({x:mix(hand.x,mouth.x,s),y:mix(hand.y,mouth.y,s)-arc},1-.72*s);cargo.style.opacity=String(1-Math.max(0,(t-.7)/.3));});
+    carrying=false;cargo.style.visibility='hidden';sparkle();
+    await walk(start,300);
+  }catch{}finally{rig.remove();cargo.remove();shade.remove();elf.style.visibility='';finish();}
+}
 function reward(){view='reward';qStart=0;chime(true);app.innerHTML=`<section class="paper center celebrate"><div class="eyebrow">MISSION COMPLETE • 8 / 8 PRESENTS</div><div class="celebration-characters"><img src="assets/santa-sprite.png" alt="Happy Santa"><span>🎄 ✨</span><img src="assets/elf.png" alt="Happy elf"></div><h2>Merry Christmas!</h2><p>You collected all eight presents!</p><button id="openReward" class="reward" aria-label="Open your mystery present"><img src="assets/gift-gold.svg" alt="Golden mystery present"></button><p>Tap your mystery present to open it!</p></section>`;$('openReward').onclick=()=>{const b=$('openReward');b.disabled=true;event('openReward');chime(true);if(reduced||!settings.animation)offer();else{b.classList.add('opening');setTimeout(offer,660);}};}
 function offer(){view='offer';qStart=0;app.innerHTML=`<section class="paper center"><div class="eyebrow">ACHIEVEMENT UNLOCKED</div><span class="badge-art">🏅</span><h2>Santa's Super Helper</h2><p>${session.state.challengeAllowed?'Fantastic work! Are you ready for an extra challenge?':'Fantastic work! Your mission is complete.'}</p><div class="actions">${session.state.challengeAllowed?'<button id="accept" class="gold">Yes! Challenge Accepted!</button>':''}<button id="finish" class="secondary">${session.state.challengeAllowed?'No, Finish My Mission':'Finish My Mission'}</button></div></section>`;if($('accept'))$('accept').onclick=()=>{event('accept');renderNext();};$('finish').onclick=()=>{event('finish');result();};}
 const badges=['Santa’s Super Helper','Christmas Explorer','Christmas Star','Christmas Champion','Reflexive Pronoun Master'];
