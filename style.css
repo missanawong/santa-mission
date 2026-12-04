@@ -241,3 +241,14 @@ body.student-fit {
 
 /* V1.9: keep educational lettering consistent, including native form controls. */
 button,input,select,textarea,option,optgroup,dialog{font-family:var(--game-font)}
+
+/* V2.0: three-line answer feedback, one font-size step larger. */
+.student-fit .feedback {font-size:16px;line-height:1.3;flex-shrink:0;overflow-wrap:anywhere;}
+.student-fit .feedback .feedback-title {font-size:19px;line-height:1.25;}
+.student-fit .feedback .feedback-label {display:block;font-weight:700;line-height:1.25;}
+.student-fit .feedback .feedback-text {display:block;}
+.student-fit .workshop .tree {display:none;}
+@media (max-width:600px) and (orientation:portrait), (orientation:landscape) and (max-height:480px) {
+  .student-fit .feedback {font-size:14px;line-height:1.25;}
+  .student-fit .feedback .feedback-title {font-size:16px;}
+}
