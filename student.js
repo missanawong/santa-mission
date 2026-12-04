@@ -45,13 +45,16 @@ async function animateGift(i){
   const clamp=(x,a,b)=>Math.max(a,Math.min(Math.max(a,b),x));
   const scale=Math.min(er.width/448,er.height/813), w=448*scale,h=813*scale;
   if(!Number.isFinite(scale)||scale<=0||W<20||H<20){finish();return;}
-  const start={x:er.left+er.width/2-originX,y:er.top+er.height/2+h/2-originY};
-  const minX=w/2+3,maxX=W-w/2-3, floor=clamp(tray.top-originY-4,h,H);
-  const pickup={x:clamp(tr.left+tr.width/2-originX,minX,maxX),y:floor};
+  const start={x:er.left+er.width/2-originX,y:er.bottom-originY};
+  const minX=w/2+3,maxX=W-w/2-3;
+  const floor=clamp(tray.top-originY-4,h,H);
+  const giftOrigin={x:tr.left+tr.width/2-originX,y:tr.top+tr.height/2-originY};
+  // Walk towards the actual gift instead of the whole tray so the movement direction is obvious.
+  const pickup={x:clamp(giftOrigin.x,minX,maxX),y:clamp(giftOrigin.y+tr.height*.32,h,floor)};
   const bagScale=Math.min(br.width/200,br.height/220), bagH=220*bagScale;
   const mouth={x:br.left+br.width/2-originX,y:br.top+(br.height-bagH)/2+30*bagScale-originY};
   const dropDir=mouth.x>=pickup.x?1:-1;
-  const drop={x:clamp(mouth.x-dropDir*w*.48,minX,maxX),y:clamp(br.top+(br.height+bagH)/2-originY-4,h,floor)};
+  const drop={x:clamp(mouth.x-dropDir*w*.44,minX,maxX),y:clamp(br.top+(br.height+bagH)/2-originY-4,h,floor)};
   const gid='walk-'+uuid();
   const rig=document.createElement('div');rig.className='elf-walker';rig.setAttribute('aria-hidden','true');
   rig.style.width=w+'px';rig.style.height=h+'px';
@@ -72,12 +75,12 @@ async function animateGift(i){
   const held=()=>({x:pos.x+facing*w*.30,y:pos.y-h*.39});
   function putCargo(p,zoom=1){cargo.style.left=p.x+'px';cargo.style.top=p.y+'px';cargo.style.transform=`translate(-50%,-50%) scale(${zoom})`;}
   function pose(x,y,phase=0,strength=0,bend=0){
-    pos={x,y};rig.style.left=(x-w/2)+'px';rig.style.top=(y-h)+'px';shade.style.left=x+'px';shade.style.top=y+'px';
+    pos={x,y};rig.style.left=(x-w/2)+'px';rig.style.top=(y-h)+'px';rig.style.transform=`scaleX(${facing<0?-1:1})`;rig.style.transformOrigin='50% 100%';shade.style.left=x+'px';shade.style.top=y+'px';
     const swing=Math.sin(phase)*strength, riseL=Math.max(0,swing)*33,riseR=Math.max(0,-swing)*33;
     const bob=Math.abs(Math.sin(phase))*10*strength;
-    left.setAttribute('transform',`translate(${swing*facing*8} ${-riseL}) rotate(${-facing*swing*14} 146 623)`);
-    right.setAttribute('transform',`translate(${-swing*facing*8} ${-riseR}) rotate(${facing*swing*14} 244 623)`);
-    torso.setAttribute('transform',`translate(0 ${-bob+bend*45}) rotate(${facing*(strength*2.5+bend*9)} 195 620) scale(1 ${1-bend*.035})`);
+    left.setAttribute('transform',`translate(${swing*8} ${-riseL}) rotate(${-swing*14} 146 623)`);
+    right.setAttribute('transform',`translate(${-swing*8} ${-riseR}) rotate(${swing*14} 244 623)`);
+    torso.setAttribute('transform',`translate(0 ${-bob+bend*45}) rotate(${strength*2.5+bend*9} 195 620) scale(1 ${1-bend*.035})`);
     if(carrying&&!cargoPoint){const p=held();p.y-=bob*scale;putCargo(p);}
   }
   const mix=(a,b,t)=>a+(b-a)*t;
@@ -98,7 +101,6 @@ async function animateGift(i){
     pose(start.x,start.y);
     await walk(pickup,610);
     // Bend towards the present, then lift that same present out of the tray.
-    const giftOrigin={x:tr.left+tr.width/2-originX,y:tr.top+tr.height/2-originY};
     await tween(100,t=>pose(pickup.x,pickup.y,0,0,t));
     cargoPoint=giftOrigin;putCargo(giftOrigin,.7);cargo.style.visibility='visible';target.classList.add('done');
     await tween(150,t=>{const s=smooth(t);pose(pickup.x,pickup.y,0,0,1-s);const hand=held();putCargo({x:mix(giftOrigin.x,hand.x,s),y:mix(giftOrigin.y,hand.y,s)},mix(.7,1,s));});
